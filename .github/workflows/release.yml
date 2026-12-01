@@ -67,6 +67,7 @@ jobs:
           $lines = foreach ($f in @($setup.FullName, (Resolve-Path $zip).Path)) {
             "{0}  {1}" -f (Get-FileHash $f -Algorithm SHA256).Hash.ToLower(), (Split-Path $f -Leaf)
           }
-          $lines | Out-File -Encoding ascii SHA256SUMS.txt
+          # LF line endings so `sha256sum -c SHA256SUMS.txt` works on any system
+          [IO.File]::WriteAllText("$PWD/SHA256SUMS.txt", (($lines -join "`n") + "`n"))
           Get-Content SHA256SUMS.txt
           gh release upload "${{ github.ref_name }}" $zip SHA256SUMS.txt --clobber
