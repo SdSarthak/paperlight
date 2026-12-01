@@ -2,7 +2,8 @@
 # after clean-up, or whenever a build complains that something is missing. Safe to run again.
 #   tools\dev-setup.ps1             # build: checks tools, MuPDF bindings, npm packages
 #   tools\dev-setup.ps1 -Tests      # + Python test packages, tauri-driver, Edge WebDriver, test files
-param([switch]$Tests, [string]$LibclangPath)
+#   tools\dev-setup.ps1 -CheckOnly  # only report what is present or missing; download nothing
+param([switch]$Tests, [switch]$CheckOnly, [string]$LibclangPath)
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -31,6 +32,12 @@ if (-not $libclang -or -not (Test-Path (Join-Path $libclang "libclang.dll"))) {
   "wrote $localCfg (this PC only, git-ignored)"
 }
 if ($problems) { $problems | ForEach-Object { "MISSING: $_" }; throw "Install the missing tools above, then run this again." }
+if ($CheckOnly) {
+  "tools: Rust $((cargo --version) -replace '^cargo ',''), Node $(node --version), Visual Studio at $vs, libclang in $libclang"
+  "MuPDF bindings (vendor\mupdf-rs): " + $(if (Test-Path (Join-Path $root "vendor\mupdf-rs\mupdf-sys\mupdf\source")) { "present" } else { "not fetched yet (dev-setup.ps1 fetches them)" })
+  "npm packages (node_modules): " + $(if (Test-Path (Join-Path $root "node_modules\@tauri-apps")) { "present" } else { "not installed yet (dev-setup.ps1 installs them)" })
+  return
+}
 
 if (-not (Test-Path (Join-Path $root "vendor\mupdf-rs\mupdf-sys\mupdf\source"))) { & (Join-Path $PSScriptRoot "setup-vendor.ps1") }
 else { "MuPDF bindings: present" }
