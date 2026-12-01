@@ -1,0 +1,38 @@
+name: Build
+
+# Checks that every push and pull request still builds. Publishes nothing; the installer is kept
+# for 14 days as a downloadable artifact of the run.
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      LIBCLANG_PATH: C:\Program Files\LLVM\bin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> ../target"
+      - name: Vendor MuPDF (pinned mupdf-rs + Paperlight's patches)
+        shell: pwsh
+        run: ./tools/setup-vendor.ps1
+      - run: npm ci
+      - run: npx tauri build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paperlight-installer
+          path: target/release/bundle/nsis/*-setup.exe
+          retention-days: 14

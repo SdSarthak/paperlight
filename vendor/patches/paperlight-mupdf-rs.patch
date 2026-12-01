@@ -1,0 +1,74 @@
+diff --git a/mupdf-sys/wrapper/paperlight.c b/mupdf-sys/wrapper/paperlight.c
+new file mode 100644
+index 0000000..7b5fa52
+--- /dev/null
++++ b/mupdf-sys/wrapper/paperlight.c
+@@ -0,0 +1,19 @@
++/* Paperlight additions: fz_try-protected shims for MuPDF calls the safe crate does not wrap. */
++#include "internal.h"
++
++void mupdf_pdf_subset_fonts(fz_context *ctx, pdf_document *doc, mupdf_error_t **errptr)
++{
++    TRY_CATCH_VOID(pdf_subset_fonts(ctx, doc, 0, NULL));
++}
++
++const char *mupdf_pdf_undoredo_step_name(fz_context *ctx, pdf_document *doc, int step, mupdf_error_t **errptr)
++{
++    TRY_CATCH(const char *, NULL, pdf_undoredo_step(ctx, doc, step));
++}
++
++/* Run every calculation script now. The stock wrapper (mupdf_pdf_calculate_form) skips the run
++   unless a field changed since the last one, so turning scripts on would never calculate. */
++void mupdf_pdf_calculate_form_now(fz_context *ctx, pdf_document *doc, mupdf_error_t **errptr)
++{
++    TRY_CATCH_VOID(pdf_calculate_form(ctx, doc));
++}
+diff --git a/src/pdf/document.rs b/src/pdf/document.rs
+index 78c5acb..a343bb5 100644
+--- a/src/pdf/document.rs
++++ b/src/pdf/document.rs
+@@ -217,6 +217,18 @@ impl PdfWriteOptions {
+         c_pwd.to_str().unwrap()
+     }
+ 
++    /// Paperlight: pack objects into object streams (smaller files).
++    pub fn set_use_objstms(&mut self, value: bool) -> &mut Self {
++        self.inner.do_use_objstms = c_int::from(value);
++        self
++    }
++
++    /// Paperlight: deflate effort, 0 = default, 1 = fastest, 100 = smallest.
++    pub fn set_compression_effort(&mut self, value: i32) -> &mut Self {
++        self.inner.compression_effort = value;
++        self
++    }
++
+     pub fn set_user_password(&mut self, pwd: &str) -> &mut Self {
+         assert!(pwd.len() < self.inner.upwd_utf8.len());
+         unsafe {
+@@ -1829,6 +1841,25 @@ impl PdfDocument {
+         }
+     }
+ 
++    /// Paperlight: subset every embedded font to the glyphs actually used.
++    pub fn subset_fonts(&mut self) -> Result<(), Error> {
++        unsafe { ffi_try!(mupdf_pdf_subset_fonts(context(), self.inner)) }
++    }
++
++    /// Paperlight: run every calculation script now, even if no field changed since the last run.
++    pub fn calculate_form_now(&mut self) -> Result<(), Error> {
++        unsafe { ffi_try!(mupdf_pdf_calculate_form_now(context(), self.inner)) }
++    }
++
++    /// Paperlight: the label of journal step `step` (0-based), used for "Undo <action>".
++    pub fn undoredo_step_name(&self, step: i32) -> Result<Option<String>, Error> {
++        let p = unsafe { ffi_try!(mupdf_pdf_undoredo_step_name(context(), self.inner, step)) }?;
++        if p.is_null() {
++            return Ok(None);
++        }
++        Ok(Some(unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()))
++    }
++
+     pub fn set_outlines(&mut self, toc: &[Outline]) -> Result<(), Error> {
+         self.delete_outlines()?;
+ 

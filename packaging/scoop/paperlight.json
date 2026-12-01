@@ -1,0 +1,40 @@
+{
+    "version": "{VERSION}",
+    "description": "A light, fast PDF app: view, comment, fill & sign, edit, organise, convert, OCR and print.",
+    "homepage": "https://github.com/SdSarthak/paperlight",
+    "license": "AGPL-3.0-or-later",
+    "notes": "To open every PDF in Paperlight, click 'Set as default' on its Home screen; Windows asks you to confirm once.",
+    "depends": [],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/SdSarthak/paperlight/releases/download/v{VERSION}/Paperlight_{VERSION}_x64-portable.zip",
+            "hash": "{SHA256}"
+        }
+    },
+    "bin": "paperlight.exe",
+    "shortcuts": [
+        [
+            "paperlight.exe",
+            "Paperlight"
+        ]
+    ],
+    "uninstaller": {
+        "script": [
+            "# Only on 'scoop uninstall' (not on updates): remove the PDF-app registration Paperlight made for itself.",
+            "if ($cmd -eq 'uninstall') { Start-Process -Wait -FilePath \"$dir\\paperlight.exe\" -ArgumentList '--unregister' }"
+        ]
+    },
+    "checkver": {
+        "github": "https://github.com/SdSarthak/paperlight"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/SdSarthak/paperlight/releases/download/v$version/Paperlight_$version_x64-portable.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    }
+}

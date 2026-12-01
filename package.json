@@ -1,0 +1,33 @@
+{
+  "name": "paperlight",
+  "private": true,
+  "version": "1.0.0",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SdSarthak/paperlight"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "^1.1.347",
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@tauri-apps/cli": "2.13.0",
+    "@tsconfig/svelte": "5.0.9",
+    "svelte": "5.59.2",
+    "svelte-check": "4.7.9",
+    "typescript": "5.9.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

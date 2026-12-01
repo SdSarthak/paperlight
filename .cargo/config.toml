@@ -1,0 +1,12 @@
+# Portable build settings for every machine. Settings that only fit one PC (where libclang is,
+# header overrides) go in src-tauri/.cargo/config.toml, which is git-ignored: see tools/TOOLCHAIN.md.
+[env]
+# Pin MuPDF's msbuild toolset to Visual Studio 2022 (mupdf-rs #252: newer toolsets fail).
+MUPDF_MSVC_PLATFORM_TOOLSET = "v143"
+
+[build]
+target-dir = "target"
+
+# Hardening for the Rust code: Control Flow Guard.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-Ccontrol-flow-guard"]
