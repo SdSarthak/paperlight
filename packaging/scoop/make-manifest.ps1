@@ -7,7 +7,11 @@ param([Parameter(Mandatory)][string]$Version)
 $ErrorActionPreference = "Stop"
 $repo = "SdSarthak/paperlight"
 $zip = "Paperlight_${Version}_x64-portable.zip"
-$sums = (Invoke-WebRequest "https://github.com/$repo/releases/download/v$Version/SHA256SUMS.txt" -UseBasicParsing).Content
+# Release files come back as binary content (bytes in Windows PowerShell): save, then read as text.
+$tmp = [IO.Path]::GetTempFileName()
+Invoke-WebRequest "https://github.com/$repo/releases/download/v$Version/SHA256SUMS.txt" -UseBasicParsing -OutFile $tmp
+$sums = Get-Content $tmp -Raw
+Remove-Item $tmp
 $line = ($sums -split "`n") | Where-Object { $_ -match [regex]::Escape($zip) }
 if (-not $line) { throw "$zip is not listed in SHA256SUMS.txt of v$Version" }
 $sha = ($line -split "\s+")[0].ToLower()

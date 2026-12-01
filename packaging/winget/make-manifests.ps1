@@ -11,7 +11,11 @@ $tag = "v$Version"
 $setup = "Paperlight_${Version}_x64-setup.exe"
 $url = "https://github.com/$repo/releases/download/$tag/$setup"
 
-$sums = (Invoke-WebRequest "https://github.com/$repo/releases/download/$tag/SHA256SUMS.txt" -UseBasicParsing).Content
+# Release files come back as binary content (bytes in Windows PowerShell): save, then read as text.
+$tmp = [IO.Path]::GetTempFileName()
+Invoke-WebRequest "https://github.com/$repo/releases/download/$tag/SHA256SUMS.txt" -UseBasicParsing -OutFile $tmp
+$sums = Get-Content $tmp -Raw
+Remove-Item $tmp
 $line = ($sums -split "`n") | Where-Object { $_ -match [regex]::Escape($setup) }
 if (-not $line) { throw "$setup is not listed in SHA256SUMS.txt of $tag" }
 $sha = ($line -split "\s+")[0].ToUpper()
