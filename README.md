@@ -4,13 +4,50 @@ A light, fast PDF app for Windows 11. View, comment, fill & sign, edit, organise
 protect, compress, OCR and print, without the size, background services or AI add-ons of the
 big PDF suites.
 
-- **Small:** about 7 MB to download, about 35 MB installed.
-- **Fast:** the first page is on screen in about half a second, even for a 1,000-page or 200 MB file.
-- **Quiet:** no account, no telemetry, no updater, no background service. Nothing keeps running
-  after you close it. The only network use is the "Web page → PDF" feature, when you use it.
-- **Safe with downloaded files:** document scripts are off unless you turn them on, links ask
-  before opening, attachments are scanned by Windows Security when saved, and files from the
-  internet keep their "downloaded" mark on everything you save from them.
+## Why Paperlight?
+
+Paperlight started with two options that both fell short. The PDF view in the browser is just a
+tab, with few real tools. The full PDF suite takes about a gigabyte, is slow on big files, runs
+helpers in the background, and keeps adding AI features and upsells. The aim was one app with the
+tools people actually use, one that opens every PDF quickly and then gets out of the way.
+
+Measured on one Windows 11 PC, with the same files opened in Paperlight and in Adobe Acrobat:
+
+| | Paperlight | Adobe Acrobat |
+|---|---|---|
+| Space on disk | **34 MB** (7 MB download) | 1,007 MB |
+| Time to open a PDF | **about 0.5 s**; 0.9 s at worst over 40 cold starts, including a 1,000-page and a 200 MB file | 2.3 to 3.3 s to show its window |
+| Memory with a 1,000-page file (working set) | **417–499 MB**; Task Manager shows 112–188 MB, because WebView2 shares memory between its processes | 515 MB |
+| Left running after you close it | **nothing** | background helpers |
+| Account, telemetry, AI features, upsells | **none** | yes |
+
+What sets it apart:
+
+- **Fast on big files too.** Paperlight starts reading your PDF and drawing the first page while
+  its window is still opening, so a 200 MB file opens about as fast as a one-page one.
+- **Quiet.** No account, telemetry, updater, background service or tray icon. Nothing keeps
+  running after you close it. The only network use is the "Web page to PDF" feature, and only
+  when you use it.
+- **Safe with downloaded files.**
+  - Windows marks files from the internet as downloaded. Paperlight keeps that mark on everything
+    you make from such a file (saved copies, extracted pages, exported images), so Windows keeps
+    treating them with care.
+  - Files attached inside a PDF are checked by Windows Security when you save them, and you get a
+    warning before saving a program or script.
+  - Document scripts stay off until you allow them, and links ask before they open.
+  - Macros cannot run while Word, Excel or PowerPoint files are converted.
+  - Paperlight also turns on Windows protections so that a malicious file cannot get it to load
+    outside code or fonts.
+- **Uses what your PC already has.** Text recognition (OCR) uses the engine built into Windows,
+  and Office conversions use your installed Microsoft Office. Nothing large is bundled, which is
+  how it stays at 34 MB.
+- **No administrator rights.** It installs for your Windows account only, never shows a
+  permission prompt, and stops asking to be your PDF app once it is.
+- **Every feature is checked automatically.** All 157 features have an automated test, and the
+  results are published in [ACCEPTANCE.md](ACCEPTANCE.md). Saved files are re-read with different
+  PDF and Office libraries, so a bug cannot pass by agreeing with itself.
+- **Free and open source.** It does what you would expect to pay for: true redaction (the
+  content is deleted, not just covered up), editing existing text, form calculations, signatures.
 
 ## Install
 
@@ -45,6 +82,15 @@ installed; everything else works without it.
 | **Also** | Compress, OCR (Windows' built-in text recognition), print with preview |
 
 Every feature has an automated check: see [ACCEPTANCE.md](ACCEPTANCE.md) for the latest results.
+
+## Limitations
+
+- **Windows only.** Converting to and from Word, Excel and PowerPoint needs Microsoft Office
+  installed.
+- **The installer is not code-signed yet,** so Windows SmartScreen warns the first time you run it
+  (see [Install](#install)).
+- **Not supported:** dynamic XFA forms (used by some government forms) and signing with digital
+  certificates. Drawn, typed and image signatures work.
 
 ## Build from source
 
