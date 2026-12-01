@@ -1,0 +1,6 @@
+# Normalise text files; keep patches byte-exact (git apply needs the original line endings).
+* text=auto
+*.patch -text
+*.png binary
+*.ico binary
+*.icns binary
