@@ -21,10 +21,21 @@ LIBCLANG_PATH = "D:\\path\\to\\llvm\\bin"
 ## Build
 
 ```powershell
-tools\setup-vendor.ps1     # MuPDF bindings: pinned mupdf-rs + Paperlight's patches (vendor\patches)
-npm ci
+tools\dev-setup.ps1        # checks the tools above, fetches the MuPDF bindings and npm packages
 npx tauri build            # installer: target\release\bundle\nsis\Paperlight_<version>_x64-setup.exe
 ```
+
+`dev-setup.ps1` is safe to run again at any time. It is the one command to get a fresh clone, or a
+cleaned-up checkout, building again. `tools\dev-setup.ps1 -Tests` also prepares the test tools.
+
+## Making changes
+
+| What | How |
+|---|---|
+| Try a change while you edit | `npx tauri dev` opens Paperlight from your checkout. UI changes (`src\`) appear instantly; Rust changes (`src-tauri\`) rebuild and restart it. The first run builds a debug MuPDF (about 10 minutes). |
+| Check it | Run the test groups for the area you changed: `python -I tests\e2e\run_e2e.py comment`, for example. Run every group only for big changes. |
+| Ship it | [RELEASING.md](RELEASING.md): bump the version, add to the changelog, push a `v…` tag. GitHub builds the release. |
+| No toolchain at hand | Edit on any machine, or on github.com, and push to `master`. The **Build** workflow compiles it, and the run's page offers the installer as a download for 14 days. |
 
 The first build compiles MuPDF and takes 10 to 15 minutes. Later builds take a few minutes. The
 release profile uses thin LTO and one codegen unit, so linking alone takes a while.
