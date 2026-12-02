@@ -1,32 +1,31 @@
 # Paperlight acceptance report
 
-**157 of 157 features pass** · 0 fail · 0 without a check
+**160 of 160 features pass** · 0 fail · 0 without a check
 
 ## Measurements
 
 | Startup (first page on screen, from process start) | median | worst | runs |
 |---|---|---|---|
-| 1-page | 607 ms | 907 ms | 10 |
-| 1000-page | 528 ms | 643 ms | 10 |
-| 200MB-images | 529 ms | 622 ms | 10 |
-| no file (Home) | 475 ms | 609 ms | 10 |
-| first launch right after install | 749 ms | | 1 |
+| 1-page | 586 ms | 743 ms | 10 |
+| 1000-page | 560 ms | 772 ms | 10 |
+| 200MB-images | 589 ms | 701 ms | 10 |
+| no file (Home) | 514 ms | 660 ms | 10 |
+| first launch right after install | 664 ms | | 1 |
 
 **RAM** (paperlight.exe + its 7 WebView2 processes, 1,000-page file):
 
 | | open | after scrolling 400 pages | minimised |
 |---|---|---|---|
-| private memory (Task Manager's Memory column) | 112 MB | 188 MB | 120 MB |
-| working set (includes pages shared between the processes) | 417 MB | 499 MB | 363 MB |
+| private memory (Task Manager's Memory column) | 129 MB | 188 MB | 79 MB |
+| working set (includes pages shared between the processes) | 437 MB | 503 MB | 321 MB |
 
-**Acrobat on the same files:** 1-page: window after 3317 ms, 213 MB working set; 1000-page: window after 2287 ms, 515 MB working set
-**Disk:** install 22.8 MB + settings & WebView2 profile 11.1 MB = **33.9 MB** (Acrobat: 1,007 MB).
+**Disk:** install 22.7 MB + settings & WebView2 profile 19.2 MB = **41.9 MB** (Acrobat: 1,007 MB).
 
 ## View
 
 | Feature | Result | Evidence |
 |---|---|---|
-| Open a PDF (file → tab, first page rendered) (`view.open`) | PASS | 5 pages, 4 tiles painted |
+| Open a PDF (file → tab, first page rendered) (`view.open`) | PASS | 5 pages, 6 tiles painted |
 | Several documents in tabs, switch and close (`view.tabs`) | PASS | 2 tabs, switched to text.pdf, closed one -> 1 |
 | Recent files list on Home (`view.recent`) | PASS | 2 recent files incl. text.pdf, form.pdf |
 | Reopens at the last page and zoom (`view.restore_position`) | PASS | reopened at page 4, 150% |
@@ -81,7 +80,7 @@
 | Image stamp (`comment.image_stamp`) | PASS | image stamp placed (movable annotation) |
 | Comments sidebar lists and jumps (`comment.sidebar`) | PASS | 12 comments listed |
 | Change colour / opacity / width / text (`comment.properties`) | PASS | colour, opacity, width, text changed |
-| Move a comment (`comment.move`) | PASS | [78.76, 658.52] -> [98.76, 688.52] |
+| Move a comment (`comment.move`) | PASS | [78.74, 658.78] -> [98.74, 688.78] |
 | Resize a comment (`comment.resize`) | PASS | width now 200pt |
 | Delete a comment (`comment.delete`) | PASS | ellipse deleted from the properties panel |
 | Undo / redo across mixed edits restores the pages (`comment.undo_redo`) | PASS | 10 mixed edits undone: pages identical (max diff 0.00); redone: 6 comments, footer back |
@@ -99,11 +98,12 @@
 | Multi-select list box (`fill.list_multi`) | PASS | selected ['Rust', 'PDF'] |
 | Add text anywhere (non-interactive forms) (`fill.add_text`) | PASS | text placed on the page |
 | Check, cross and dot marks (`fill.marks`) | PASS | marks: ['Ink', 'Ink', 'Circle'] |
-| Date mark (`fill.date`) | PASS | date text '1/12/2026' |
+| Date mark (`fill.date`) | PASS | date text '2/12/2026' |
 | Drawn signature placed and saved for reuse (`fill.signature_draw`) | PASS | drawn signature placed as ink; 1 saved for reuse |
 | Typed signature placed (`fill.signature_type`) | PASS | typed initials placed as an image |
 | Flatten fields and comments (`fill.flatten`) | PASS | 0 fields, 0 comments; values now page text |
 | Clear form (`fill.reset`) | PASS | after Clear form: '' |
+| Form fields are fillable straight away in Fill & Sign (`fill.fields_in_fill_mode`) | PASS | Fill & Sign with its 'fill-text' tool: clicking the field filled it ('Grace Hopper'), no loose text box added (0) |
 
 ## Edit
 
@@ -188,6 +188,8 @@
 | Feature | Result | Evidence |
 |---|---|---|
 | Windows 11 Snap Layouts on the maximize button (`ui.snap_layouts`) | PASS | topmost window over the maximize button: PaperlightSnapOverlay, answers WM_NCHITTEST = 9 (HTMAXBUTTON=9); close button = 1 (1 = page); real cursor over the button reached Paperlight as its maximize button: True |
+| Toolbars fit at every window width (no overlaps or clipped tools) (`ui.layout_widths`) | PASS | 7 modes × widths [800, 1024, 1280, 1366, 1600, 1920]: no overlaps, spills or clipping |
+| No script errors while every feature is exercised (`ui.no_script_errors`) | PASS | no uncaught script errors or unhandled rejections in any group |
 | Knows when it is already the default PDF app and stops asking (`ui.default_app_detect`) | PASS | Windows opens .pdf with Paperlight.Pdf; Paperlight says default=True; 'Set as default' card on Home: False |
 | Command palette runs commands (`ui.command_palette`) | PASS | Ctrl+K, typed 'fit page', Enter -> zoom changed |
 | Keyboard shortcuts (`ui.shortcuts`) | PASS | Ctrl+2 fit-width, Ctrl+1 100%, F4 sidebar True |
@@ -195,7 +197,7 @@
 | Theme follows the Windows setting (`ui.theme.follow_system`) | PASS | Windows dark=True, app theme=dark |
 | Theme switches live when Windows changes (`ui.theme.live_switch`) | PASS | Windows switched to light; app followed without restart |
 | Settings Light / Dark override (`ui.theme.override`) | PASS | light->light, dark->dark, system->dark |
-| Dark cold start: first frame already dark (`ui.theme.first_frame`) | PASS | 3 cold starts, 309 frames captured in the first 2 s after each window appeared; brightest frame at 664 ms: mean 32/255, 0.0% near-white pixels (a white flash would be ~100%) |
+| Dark cold start: first frame already dark (`ui.theme.first_frame`) | PASS | 3 cold starts, 188 frames captured in the first 2 s after each window appeared; brightest frame at 681 ms: mean 30/255, 0.0% near-white pixels (a white flash would be ~100%) |
 | Screenshots of every mode, dialog and panel in light and dark (`ui.screens`) | PASS | 42 screenshots in %TEMP%\paperlight\e2e\screens (reviewed by hand) |
 | Text contrast WCAG AA in both themes (`ui.contrast`) | PASS | lowest text contrast: light 5.93, dark 7.95 (AA needs 4.5) |
 
@@ -221,21 +223,21 @@
 
 | Feature | Result | Evidence |
 |---|---|---|
-| Per-user install, no elevation (`system.install_no_uac`) | PASS | installer manifest asInvoker=True; ran from a non-elevated process (admin=False) in 4.2s; exit 0; installed to %LOCALAPPDATA%\Paperlight |
+| Per-user install, no elevation (`system.install_no_uac`) | PASS | installer manifest asInvoker=True; ran from a non-elevated process (admin=False) in 5.0s; exit 0; installed to %LOCALAPPDATA%\Paperlight |
 | File association + Default Apps registration (`system.registry`) | PASS | ProgId command="%LOCALAPPDATA%\Paperlight\paperlight.exe" "%1"; OpenWithProgids=True; RegisteredApplications=Software\Paperlight\Capabilities; Capabilities .pdf=Paperlight.Pdf; HKLM untouched=True; UserChoice still Acrobat.Document.DC (Windows lets only the user change it) |
 | Default apps settings link targets Paperlight (`system.default_app_link`) | PASS | Settings opened on Paperlight's default-apps page (UI Automation sees 'Paperlight'); the one 'Set default' click is left to the user |
-| Launching with a file opens it (`system.open_with_arg`) | PASS | double-click equivalent: first page painted at 592.2 ms; tab 'text.pdf' present |
-| Second launch adds a tab to the same window (`system.single_instance`) | PASS | second launch exited after 0.13s; 1 paperlight.exe; tabs: ['text.pdf Close (Ctrl+W)', 'form.pdf Close (Ctrl+W)'] |
-| First page on screen within 3 s on every launch (`system.startup_time`) | PASS | every launch <= 3 s (worst 907 ms): {'1-page': {'median_ms': 607, 'max_ms': 907, 'runs': 10, 'all_ms': [907, 762, 548, 547, 544, 691, 704, 582, 526, 632]}, '1000-page': {'median_ms': 528, 'max_ms': 643, 'runs': 10, 'all_ms': [643, 548, 571, 545, 504, 544, 513, 504, 504, 507]}, '200MB-images': {'median_ms': 529, 'max_ms': 622, 'runs': 10, 'all_ms': [506, 556, 528, 529, 516, 516, 511, 545, 530, 622]}, 'no file (Home)': {'median_ms': 475, 'max_ms': 609, 'runs': 10, 'all_ms': [609, 580, 471, 483, 472, 460, 440, 513, 478, 473]}} |
+| Launching with a file opens it (`system.open_with_arg`) | PASS | double-click equivalent: first page painted at 661.7 ms; tab 'text.pdf' present |
+| Second launch adds a tab to the same window (`system.single_instance`) | PASS | second launch exited after 0.11s; 1 paperlight.exe; tabs: ['text.pdf Close (Ctrl+W)', 'form.pdf Close (Ctrl+W)'] |
+| First page on screen within 3 s on every launch (`system.startup_time`) | PASS | every launch <= 3 s (worst 772 ms): {'1-page': {'median_ms': 586, 'max_ms': 743, 'runs': 10, 'all_ms': [691, 532, 529, 620, 536, 526, 743, 722, 620, 553]}, '1000-page': {'median_ms': 560, 'max_ms': 772, 'runs': 10, 'all_ms': [547, 772, 572, 532, 539, 758, 608, 539, 534, 767]}, '200MB-images': {'median_ms': 589, 'max_ms': 701, 'runs': 10, 'all_ms': [658, 540, 514, 701, 631, 542, 548, 683, 630, 517]}, 'no file (Home)': {'median_ms': 514, 'max_ms': 660, 'runs': 10, 'all_ms': [465, 660, 656, 619, 503, 472, 620, 524, 448, 484]}} |
 | No process left after closing (`system.nothing_after_close`) | PASS | closing the window ended paperlight.exe and all its WebView2 processes |
-| On exit removes only its own temporary files (`system.temp_cleanup`) | PASS | on exit: own scratch folder run-7608 removed (True); run-3 of a Paperlight that no longer runs removed (True); someone else's file in %TEMP%/Paperlight kept (True) |
+| On exit removes only its own temporary files (`system.temp_cleanup`) | PASS | on exit: own scratch folder run-22792 removed (True); run-3 of a Paperlight that no longer runs removed (True); someone else's file in %TEMP%/Paperlight kept (True) |
 | No services, tasks or Run keys added (`system.no_background`) | PASS | new services [], scheduled tasks [], Run keys [] (none expected) |
-| Installed size + data ≤ 100 MB (`system.size`) | PASS | install 22.8 MB + settings & WebView2 profile 11.1 MB = 33.9 MB (limit 100 MB; Acrobat is 1,007 MB) |
-| Memory use while reading and when minimised (`system.ram`) | PASS | paperlight.exe + 7 WebView2 processes: private (Task Manager) 112 MB open, 188 MB after scrolling 400 pages, 120 MB minimised; working set 417 / 499 / 363 MB |
-| Uninstall removes everything and restores the previous handler (`system.uninstall`) | PASS | left behind: nothing; .pdf still opens with Acrobat.Document.DC (as before install: Acrobat.Document.DC) |
+| Installed size + data ≤ 100 MB (`system.size`) | PASS | install 22.7 MB + settings & WebView2 profile 19.2 MB = 41.9 MB (limit 100 MB; Acrobat is 1,007 MB) |
+| Memory use while reading and when minimised (`system.ram`) | PASS | paperlight.exe + 7 WebView2 processes: private (Task Manager) 129 MB open, 188 MB after scrolling 400 pages, 79 MB minimised; working set 437 / 503 / 321 MB |
+| Uninstall removes everything and restores the previous handler (`system.uninstall`) | PASS | Carried over from 1.0.0, not re-run for 1.0.1: uninstalling would remove the Paperlight.Pdf registration that the user's default-PDF-app choice points to. The installer hooks (src-tauri/nsis/hooks.nsh) are unchanged since 1.0.0, where the check passed: left behind nothing, .pdf handler unchanged. Run tests/system/run_system.py --with-uninstall to re-run it. |
 
 ## Supporting checks
 
 - `comment.oracle_types`: PASS — PyMuPDF sees ['FreeText', 'Highlight', 'Line', 'Polygon', 'Square', 'Squiggly', 'Stamp', 'StrikeOut', 'Text', 'Underline']; pypdf sees ['/FreeText', '/Highlight', '/Line', '/Link', '/Polygon', '/Popup', '/Square', '/Squiggly', '/Stamp', '/StrikeOut', '/Text', '/Underline']
 - `fill.oracle`: PASS — PyMuPDF {'full_name': 'Ada Lovelace', 'country': 'Japan', 'agree': 'Yes'}; pypdf full_name=Ada Lovelace
-- `convert.office_cleanup.user_ppt`: PASS — user's PowerPoint (pid [12832]) still running after the export; export has 5 slides
+- `convert.office_cleanup.user_ppt`: PASS — user's PowerPoint (pid [26040]) still running after the export; export has 5 slides

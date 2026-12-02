@@ -97,6 +97,7 @@ class App:
         self.d = webdriver.Remote(command_executor="http://127.0.0.1:4444", options=opts)
         self.d.set_script_timeout(180)
         self.wait(lambda: self.js("return !!(window.__pl && window.__pl.app.ready)"), 20, "app ready")
+        self.js(WATCH_JS)  # collect script errors and error messages for the whole session
         # tauri-driver does not forward command-line arguments: open through the app itself
         for f in files or []:
             self.open(f)
@@ -192,10 +193,36 @@ class App:
 
     def close(self):
         try:
+            w = self.js("return window.__plWatch || null")
+            if w:
+                WATCHED["errors"] += [(GROUP, m) for m in w["errors"]]
+                WATCHED["toasts"] += [(GROUP, m) for m in w["toasts"]]
+        except Exception:
+            pass
+        try:
             self.d.quit()
         except Exception:
             pass
         kill_app()
+
+
+# Script errors and error messages seen while the tests drive the app (reported by run_e2e).
+GROUP = "?"
+WATCHED = {"errors": [], "toasts": []}
+WATCH_JS = r"""
+if (!window.__plWatch) {
+  const w = (window.__plWatch = { errors: [], toasts: [] });
+  addEventListener("error", (e) => w.errors.push("error: " + e.message + (e.filename ? " @" + e.filename.split("/").pop() + ":" + e.lineno : "")));
+  addEventListener("unhandledrejection", (e) => w.errors.push("unhandled rejection: " + String((e.reason && (e.reason.message || e.reason)) || e.reason)));
+  new MutationObserver((muts) => {
+    for (const m of muts) for (const n of m.addedNodes) {
+      if (n.nodeType !== 1) continue;
+      const t = n.matches("[data-testid=toast-error]") ? n : n.querySelector("[data-testid=toast-error]");
+      if (t) w.toasts.push(t.textContent.trim().replace(/\s+/g, " ").slice(0, 200));
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+}
+"""
 
 
 # ---------- results ----------

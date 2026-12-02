@@ -9,7 +9,7 @@
 
   let { tab }: { tab: DocTab } = $props();
 
-  type Item = { tool?: Tool; cmd?: string; run?: () => void; icon: string; label: string; testid?: string } | "sep";
+  type Item = { tool?: Tool; cmd?: string; run?: () => void; icon: string; label: string; tip?: string; testid?: string } | "sep";
 
   const STAMPS = ["Approved", "NotApproved", "Draft", "Final", "Confidential", "ForComment", "ForPublicRelease", "NotForPublicRelease", "Experimental", "Expired", "Sold", "TopSecret", "AsIs", "Departmental"];
   const SWATCHES = ["#ffd400", "#7cd06b", "#5ac8fa", "#ff7eb6", "#ff9f40", "#e5484d", "#2f6fed", "#8e5cf7", "#1a1a1c", "#ffffff"];
@@ -39,7 +39,7 @@
           { tool: "freetext", icon: "textbox", label: "Text box" },
           "sep",
           { tool: "pen", icon: "pen", label: "Pen" },
-          { tool: "eraser", icon: "eraser", label: "Eraser (click or drag over pen strokes)" },
+          { tool: "eraser", icon: "eraser", label: "Eraser", tip: "Eraser: click or drag over pen strokes" },
           "sep",
           { tool: "rect", icon: "rectangle_landscape", label: "Rectangle" },
           { tool: "ellipse", icon: "circle", label: "Ellipse" },
@@ -57,7 +57,7 @@
           { tool: "cross", icon: "dismiss", label: "Cross" },
           { tool: "dot", icon: "circle_small", label: "Dot" },
           { tool: "date", icon: "calendar_ltr", label: "Date" },
-          { tool: "eraser", icon: "eraser", label: "Eraser (click or drag over marks and pen strokes)" },
+          { tool: "eraser", icon: "eraser", label: "Eraser", tip: "Eraser: click or drag over marks and pen strokes" },
           "sep",
           { tool: "signature", icon: "signature", label: "Sign" },
           { tool: "initials", icon: "draw_text", label: "Initials" },
@@ -127,6 +127,38 @@
     else ui.strokeColor = c;
   }
 
+  // Labels next to the icons only when the whole row fits; otherwise icons alone (tooltips keep
+  // the names). Measured, not guessed from the window width: the Comment strip has far more tools
+  // than Convert, and labels that do not fit would overlap.
+  let stripEl = $state<HTMLDivElement>();
+  let compact = $state(false);
+  let overflowing = $state(false); // even icons alone do not fit: thin scrollbar + wheel scrolls sideways
+  let needed = 0; // strip width with labels, measured while they were shown
+  function fit() {
+    if (!stripEl) return;
+    if (!compact) needed = stripEl.scrollWidth;
+    compact = needed > stripEl.clientWidth + 1;
+    requestAnimationFrame(() => {
+      if (stripEl) overflowing = compact && stripEl.scrollWidth > stripEl.clientWidth + 1;
+    });
+  }
+  function wheel(e: WheelEvent) {
+    if (!overflowing || !stripEl || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    stripEl.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }
+  $effect(() => {
+    items; // a different tool set: measure again with labels shown
+    compact = false;
+    requestAnimationFrame(fit);
+  });
+  $effect(() => {
+    if (!stripEl) return;
+    const ro = new ResizeObserver(() => requestAnimationFrame(fit)); // next frame: no ResizeObserver loop
+    ro.observe(stripEl);
+    return () => ro.disconnect();
+  });
+
   let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
   function stampMenu(e: MouseEvent) {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -134,7 +166,7 @@
   }
 </script>
 
-<div class="strip" data-testid="toolstrip">
+<div class="strip" class:compact class:overflowing bind:this={stripEl} onwheel={wheel} data-testid="toolstrip">
   {#each items as it}
     {#if it === "sep"}
       <span class="sep"></span>
@@ -142,7 +174,7 @@
       <button
         class="btn tool"
         class:on={!!it.tool && ui.tool === it.tool}
-        title={it.label}
+        title={it.tip ?? it.label}
         data-testid={it.testid ?? (it.tool ? `tool-${it.tool}` : `cmd-${it.cmd}`)}
         onclick={(e) => {
           if (it.tool === "stamp") return stampMenu(e);
@@ -209,6 +241,10 @@
     height: 32px;
     padding: 0 8px;
     gap: 6px;
+    flex: none; /* never squeeze: a squeezed button spills its label, and hides the real overflow */
+  }
+  .strip.overflowing {
+    scrollbar-width: thin;
   }
   .lbl {
     font-size: 12.5px;
@@ -221,6 +257,13 @@
       width: 34px;
       padding: 0;
     }
+  }
+  .compact .lbl {
+    display: none;
+  }
+  .compact .tool {
+    width: 34px;
+    padding: 0;
   }
   .opts {
     display: flex;

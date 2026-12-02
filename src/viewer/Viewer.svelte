@@ -229,9 +229,16 @@
   }
 
   onMount(() => {
+    // Applied on the next frame: a new size can change the fit zoom, the page heights and so the
+    // scrollbar, which would resize the scroller again inside the same frame (a ResizeObserver loop).
+    let raf = 0;
     const ro = new ResizeObserver(() => {
-      vw = scroller.clientWidth;
-      vh = scroller.clientHeight;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!scroller) return; // closed meanwhile
+        vw = scroller.clientWidth;
+        vh = scroller.clientHeight;
+      });
     });
     ro.observe(scroller);
     vw = scroller.clientWidth;
@@ -259,6 +266,7 @@
     window.addEventListener("keydown", kd);
     window.addEventListener("keyup", ku);
     return () => {
+      cancelAnimationFrame(raf);
       ro.disconnect();
       mq.removeEventListener("change", onDpr);
       window.removeEventListener("keydown", kd);

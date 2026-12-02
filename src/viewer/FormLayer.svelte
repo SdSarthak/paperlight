@@ -76,7 +76,9 @@
     }
   }
 
-  const interactive = $derived(ui.tool === "select" || ui.tool === "hand" || ui.mode === "view");
+  // Fill & Sign is for filling forms: its fields work whatever tool is active (they sit above the
+  // drawing layer, so a click on a field fills it and a click elsewhere uses the tool).
+  const interactive = $derived(ui.tool === "select" || ui.tool === "hand" || ui.mode === "view" || ui.mode === "fill");
 </script>
 
 {#if interactive}

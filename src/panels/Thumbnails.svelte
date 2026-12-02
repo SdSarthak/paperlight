@@ -42,12 +42,20 @@
   });
 
   onMount(() => {
+    let raf = 0;
     const ro = new ResizeObserver(() => {
-      h = box.clientHeight;
-      w = box.clientWidth;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if (!box) return; // closed meanwhile
+        h = box.clientHeight;
+        w = box.clientWidth;
+      });
     });
     ro.observe(box);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
   });
 </script>
 

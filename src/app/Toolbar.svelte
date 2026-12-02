@@ -72,6 +72,7 @@
 
   function moreMenu(e: MouseEvent) {
     open(e, [
+      { label: "Find…", icon: "search", keys: shortcutOf("edit.search"), run: A.openSearch },
       { label: "Save as…", icon: "save", keys: "Ctrl+Shift+S", run: () => A.saveActive(true) },
       { label: "Print…", icon: "print", keys: "Ctrl+P", run: () => runCommand("file.print") },
       { sep: true },
@@ -98,15 +99,15 @@
     </button>
     <div class="modes" role="tablist">
       {#each modes as m}
-        <button class="mode" class:on={ui.mode === m.id} role="tab" aria-selected={ui.mode === m.id} onclick={() => A.setMode(m.id)} data-testid="mode-{m.id}">
-          {m.label}
+        <button class="mode" class:on={ui.mode === m.id} role="tab" aria-selected={ui.mode === m.id} title={m.label} onclick={() => A.setMode(m.id)} data-testid="mode-{m.id}">
+          <span class="micon"><Icon name={m.icon} size={18} /></span><span class="mlabel">{m.label}</span>
         </button>
       {/each}
     </div>
   </div>
 
   <div class="mid">
-    <button class="btn icon" title="Previous page" onclick={() => A.nextPage(-1)} disabled={tab.page <= 0} data-testid="page-prev"><Icon name="chevron_up" /></button>
+    <button class="btn icon nav-extra" title="Previous page" onclick={() => A.nextPage(-1)} disabled={tab.page <= 0} data-testid="page-prev"><Icon name="chevron_up" /></button>
     <input
       id="page-input"
       class="input page"
@@ -117,9 +118,9 @@
       data-testid="page-input"
     />
     <span class="muted count" data-testid="page-count">/ {tab.count}</span>
-    <button class="btn icon" title="Next page" onclick={() => A.nextPage(1)} disabled={tab.page >= tab.count - 1} data-testid="page-next"><Icon name="chevron_down" /></button>
-    <span class="sep"></span>
-    <button class="btn icon" title="Zoom out (Ctrl+-)" onclick={() => A.zoomStep(-1)} data-testid="zoom-out"><Icon name="subtract" /></button>
+    <button class="btn icon nav-extra" title="Next page" onclick={() => A.nextPage(1)} disabled={tab.page >= tab.count - 1} data-testid="page-next"><Icon name="chevron_down" /></button>
+    <span class="sep nav-extra"></span>
+    <button class="btn icon nav-extra" title="Zoom out (Ctrl+-)" onclick={() => A.zoomStep(-1)} data-testid="zoom-out"><Icon name="subtract" /></button>
     <div class="zoom">
       <input
         class="input zinput"
@@ -131,15 +132,15 @@
       />
       <button class="btn icon sm" title="Zoom options" onclick={zoomMenu} data-testid="zoom-menu"><Icon name="chevron_down" size={14} /></button>
     </div>
-    <button class="btn icon" title="Zoom in (Ctrl+=)" onclick={() => A.zoomStep(1)} data-testid="zoom-in"><Icon name="add" /></button>
+    <button class="btn icon nav-extra" title="Zoom in (Ctrl+=)" onclick={() => A.zoomStep(1)} data-testid="zoom-in"><Icon name="add" /></button>
   </div>
 
   <div class="right">
     <button class="btn icon" title={tab.journal.undo_label ? `Undo ${tab.journal.undo_label} (Ctrl+Z)` : "Undo (Ctrl+Z)"} disabled={!tab.journal.can_undo} onclick={A.undo} data-testid="undo"><Icon name="arrow_undo" /></button>
     <button class="btn icon" title={tab.journal.redo_label ? `Redo ${tab.journal.redo_label} (Ctrl+Y)` : "Redo (Ctrl+Y)"} disabled={!tab.journal.can_redo} onclick={A.redo} data-testid="redo"><Icon name="arrow_redo" /></button>
-    <span class="sep"></span>
-    <button class="btn icon" title="Find ({shortcutOf('edit.search')})" onclick={A.openSearch} data-testid="find"><Icon name="search" /></button>
-    <button class="btn icon" title="Print (Ctrl+P)" onclick={() => runCommand("file.print")} data-testid="print"><Icon name="print" /></button>
+    <span class="sep act-extra"></span>
+    <button class="btn icon act-extra" title="Find ({shortcutOf('edit.search')})" onclick={A.openSearch} data-testid="find"><Icon name="search" /></button>
+    <button class="btn icon act-extra" title="Print (Ctrl+P)" onclick={() => runCommand("file.print")} data-testid="print"><Icon name="print" /></button>
     <button class="btn icon" title="Save (Ctrl+S)" onclick={() => A.saveActive()} data-testid="save"><Icon name="save" /></button>
     <button class="btn icon" title="More" onclick={moreMenu} data-testid="more"><Icon name="more_horizontal" /></button>
   </div>
@@ -200,6 +201,34 @@
     color: var(--text);
     background: var(--selected);
     font-weight: 600;
+  }
+  .micon {
+    display: none;
+  }
+  /* Narrower windows step down so nothing overlaps (checked by the ui.layout_widths sweep):
+     mode icons instead of names, then fewer navigation buttons, then Find/Print via More. */
+  @media (max-width: 1180px) {
+    .mlabel {
+      display: none;
+    }
+    .micon {
+      display: grid;
+      place-items: center;
+    }
+    .mode {
+      width: 36px;
+      padding: 0;
+    }
+  }
+  @media (max-width: 860px) {
+    .nav-extra {
+      display: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .act-extra {
+      display: none;
+    }
   }
   .mode.on::after {
     content: "";

@@ -32,7 +32,6 @@
   {"id": "view.big_file", "title": "1,000-page file opens and scrolls", "check": "e2e"},
   {"id": "view.other_formats", "title": "Opens images / CBZ as documents", "check": "e2e"},
   {"id": "view.cjk", "title": "CJK text renders and is searchable", "check": "e2e"},
-
   {"id": "comment.highlight", "title": "Highlight selected text", "check": "e2e"},
   {"id": "comment.underline", "title": "Underline selected text", "check": "e2e"},
   {"id": "comment.strikeout", "title": "Strikethrough selected text", "check": "e2e"},
@@ -55,7 +54,6 @@
   {"id": "comment.delete", "title": "Delete a comment", "check": "e2e"},
   {"id": "comment.undo_redo", "title": "Undo / redo across mixed edits restores the pages", "check": "e2e"},
   {"id": "comment.save_incremental", "title": "Ctrl+S appends an incremental update", "check": "e2e"},
-
   {"id": "fill.text", "title": "Fill a text field", "check": "e2e"},
   {"id": "fill.multiline", "title": "Fill a multi-line field", "check": "e2e"},
   {"id": "fill.checkbox", "title": "Tick a checkbox", "check": "e2e"},
@@ -69,7 +67,7 @@
   {"id": "fill.signature_type", "title": "Typed signature placed", "check": "e2e"},
   {"id": "fill.flatten", "title": "Flatten fields and comments", "check": "e2e"},
   {"id": "fill.reset", "title": "Clear form", "check": "e2e"},
-
+  {"id": "fill.fields_in_fill_mode", "title": "Form fields are fillable straight away in Fill & Sign", "check": "e2e"},
   {"id": "edit.text", "title": "Edit existing text in place", "check": "e2e"},
   {"id": "edit.add_text", "title": "Add text to the page content", "check": "e2e"},
   {"id": "edit.add_image", "title": "Add an image", "check": "e2e"},
@@ -82,7 +80,6 @@
   {"id": "edit.page_numbers", "title": "Page numbers", "check": "e2e"},
   {"id": "edit.watermark", "title": "Watermark", "check": "e2e"},
   {"id": "edit.crop", "title": "Crop pages", "check": "e2e"},
-
   {"id": "organize.rotate", "title": "Rotate pages", "check": "e2e"},
   {"id": "organize.delete", "title": "Delete pages", "check": "e2e"},
   {"id": "organize.reorder", "title": "Reorder pages", "check": "e2e"},
@@ -95,7 +92,6 @@
   {"id": "organize.split_ranges", "title": "Split by ranges", "check": "e2e"},
   {"id": "organize.split_bookmarks", "title": "Split at bookmarks", "check": "e2e"},
   {"id": "organize.combine", "title": "Combine PDF + Word + image into one PDF", "check": "e2e"},
-
   {"id": "convert.to_docx", "title": "Export to Word", "check": "e2e"},
   {"id": "convert.to_xlsx", "title": "Export to Excel", "check": "e2e"},
   {"id": "convert.to_pptx", "title": "Export to PowerPoint", "check": "e2e"},
@@ -116,7 +112,6 @@
   {"id": "convert.compress", "title": "Compress: smaller, same pages and text, visually close", "check": "e2e"},
   {"id": "convert.ocr", "title": "OCR makes a scanned page searchable", "check": "e2e"},
   {"id": "convert.office_cleanup", "title": "No Office process left after conversions; open PowerPoint untouched", "check": "e2e"},
-
   {"id": "protect.password", "title": "Password protect (AES-256)", "check": "e2e"},
   {"id": "protect.permissions", "title": "Permissions are written", "check": "e2e"},
   {"id": "protect.remove_password", "title": "Remove password", "check": "e2e"},
@@ -124,11 +119,11 @@
   {"id": "protect.redact_text", "title": "Redact selected text", "check": "e2e"},
   {"id": "protect.search_redact", "title": "Find & redact: words gone from text and content streams", "check": "e2e"},
   {"id": "protect.sanitize", "title": "Remove hidden information", "check": "e2e"},
-
   {"id": "print.pages", "title": "Print to a printer (Microsoft Print to PDF): pages and range", "check": "e2e"},
   {"id": "print.dialog", "title": "Print dialog with preview and options", "check": "e2e"},
-
   {"id": "ui.snap_layouts", "title": "Windows 11 Snap Layouts on the maximize button", "check": "e2e"},
+  {"id": "ui.layout_widths", "title": "Toolbars fit at every window width (no overlaps or clipped tools)", "check": "e2e"},
+  {"id": "ui.no_script_errors", "title": "No script errors while every feature is exercised", "check": "e2e"},
   {"id": "ui.default_app_detect", "title": "Knows when it is already the default PDF app and stops asking", "check": "e2e"},
   {"id": "ui.command_palette", "title": "Command palette runs commands", "check": "e2e"},
   {"id": "ui.shortcuts", "title": "Keyboard shortcuts", "check": "e2e"},
@@ -139,7 +134,6 @@
   {"id": "ui.theme.first_frame", "title": "Dark cold start: first frame already dark", "check": "e2e"},
   {"id": "ui.screens", "title": "Screenshots of every mode, dialog and panel in light and dark", "check": "e2e"},
   {"id": "ui.contrast", "title": "Text contrast WCAG AA in both themes", "check": "e2e"},
-
   {"id": "security.js_off", "title": "Document scripts do not run by default", "check": "e2e"},
   {"id": "security.js_opt_in", "title": "Scripts run only after enabling", "check": "e2e"},
   {"id": "security.launch_blocked", "title": "Launch actions are never executed", "check": "e2e"},
@@ -153,7 +147,6 @@
   {"id": "security.office_macros", "title": "Office conversions run with macros force-disabled", "check": "e2e"},
   {"id": "security.no_html_injection", "title": "Document text is never rendered as HTML", "check": "static"},
   {"id": "security.navigation_locked", "title": "Main window cannot navigate away", "check": "e2e"},
-
   {"id": "system.install_no_uac", "title": "Per-user install, no elevation", "check": "system"},
   {"id": "system.registry", "title": "File association + Default Apps registration", "check": "system"},
   {"id": "system.default_app_link", "title": "Default apps settings link targets Paperlight", "check": "system"},

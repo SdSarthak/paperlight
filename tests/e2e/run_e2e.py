@@ -648,6 +648,19 @@ def g_fill():
             a.invoke("fields_reset", {"id": d2})
             v = [x for x in a.invoke("fields_page", {"id": d2, "page": 0}) if x["name"] == "full_name"][0]["value"]
             ok("fill.reset", v == "", f"after Clear form: '{v}'")
+        with check("fill.fields_in_fill_mode"):
+            # Fill & Sign starts with its Add text tool: form fields must still be fillable there
+            a.click("mode-fill")
+            tool = a.js("return window.__pl.ui.tool")
+            f = a.wait(lambda: [e for e in a.els("field-text") if e.get_attribute("data-name") == "full_name"][0], 8, "name field in Fill & Sign")
+            f.click()
+            f.send_keys("Grace Hopper")
+            a.d.find_element(By.CSS_SELECTOR, "[data-testid=page-input]").click()
+            a.wait(lambda: any(x["name"] == "full_name" and x["value"] == "Grace Hopper" for x in a.invoke("fields_page", {"id": d2, "page": 0})), 8, "value")
+            loose = [x for x in a.invoke("annots_page", {"id": d2, "page": 0}) if x["kind"] == "FreeText"]
+            a.click("mode-view")
+            ok("fill.fields_in_fill_mode", tool != "select" and not loose,
+               f"Fill & Sign with its '{tool}' tool: clicking the field filled it ('Grace Hopper'), no loose text box added ({len(loose)})")
         with check("fill.flatten"):
             a.open(dest)
             d3 = a.doc_id()
@@ -1165,6 +1178,74 @@ def g_ui():
         a.close()
 
 
+LAYOUT_JS = r"""
+const probs = [], W = innerWidth;
+const vis = (el) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
+const name = (el) => (el.dataset.testid || el.title || el.textContent.trim()).slice(0, 32);
+function overlaps(list, where) {
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    if (list[i].contains(list[j]) || list[j].contains(list[i])) continue;
+    const a = list[i].getBoundingClientRect(), b = list[j].getBoundingClientRect();
+    if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+      probs.push(`${where}: "${name(list[i])}" overlaps "${name(list[j])}"`);
+  }
+}
+const strip = document.querySelector("[data-testid=toolstrip]");
+if (strip) {
+  const tools = [...strip.querySelectorAll("button")].filter(vis);
+  overlaps(tools, "tool strip");
+  for (const b of tools) {
+    const l = b.querySelector(".lbl");
+    if (l && vis(l) && (l.scrollWidth > l.clientWidth + 1 || l.getBoundingClientRect().right > b.getBoundingClientRect().right + 1))
+      probs.push(`tool strip: label of "${name(b)}" spills out of its button`);
+  }
+  const hidden = strip.scrollWidth - strip.clientWidth;
+  // overflow is fine only when the user can see and reach it (thin scrollbar, wheel scrolls sideways)
+  if (hidden > 1 && getComputedStyle(strip).scrollbarWidth === "none") probs.push(`tool strip: ${hidden}px of tools hidden with no visible way to scroll to them`);
+}
+const header = document.querySelector("header.chrome");
+const ctrls = header ? [...header.querySelectorAll("button, input, select")].filter(vis).filter((el) => !(strip && strip.contains(el))) : [];
+overlaps(ctrls, "toolbar");
+for (const el of ctrls) { const r = el.getBoundingClientRect(); if (r.right > W + 1 || r.left < -1) probs.push(`toolbar: "${name(el)}" runs off the window`); }
+return probs;
+"""
+
+
+def g_layout():
+    """Every mode at several window widths: nothing in the toolbar or tool strip may overlap, spill
+    out of its button, run off the window, or hide behind a sideways scroll."""
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.windll.user32
+    a = H.App([F("form.pdf")])
+    try:
+        h = H.main_hwnd()
+        dpi = u.GetDpiForWindow(wintypes.HWND(h)) or 96
+        problems = {}
+        modes = ["view", "comment", "fill", "edit", "organize", "convert", "protect"]
+        widths = [800, 1024, 1280, 1366, 1600, 1920]
+        with check("ui.layout_widths"):
+            for w in widths:
+                wr, cr = wintypes.RECT(), wintypes.RECT()
+                u.GetWindowRect(wintypes.HWND(h), ctypes.byref(wr))
+                u.GetClientRect(wintypes.HWND(h), ctypes.byref(cr))
+                dx, dy = (wr.right - wr.left) - cr.right, (wr.bottom - wr.top) - cr.bottom
+                u.SetWindowPos(wintypes.HWND(h), None, 0, 0, int(w * dpi / 96) + dx, int(760 * dpi / 96) + dy, 0x0004 | 0x0010)  # NOZORDER | NOACTIVATE
+                time.sleep(0.5)
+                for m in modes:
+                    a.click(f"mode-{m}")
+                    time.sleep(0.35)
+                    for p in a.js(LAYOUT_JS):
+                        problems.setdefault(p, []).append(f"{m}@{w}")
+            summary = [f"{p} [{', '.join(where[:4])}{'…' if len(where) > 4 else ''}]" for p, where in problems.items()]
+            for line in summary:
+                print(f"    layout: {line}")
+            ok("ui.layout_widths", not problems,
+               f"{len(modes)} modes × widths {widths}: " + ("no overlaps, spills or clipping" if not problems else f"{len(problems)} problems: " + " | ".join(summary[:8])))
+    finally:
+        a.close()
+
+
 def g_first_frame():
     """Cold start with Windows in dark mode: from the moment the window is visible, every captured
     frame is dark (no white flash before the UI paints). Windows' setting is restored afterwards."""
@@ -1438,7 +1519,7 @@ def static_checks():
 
 GROUPS = {
     "view": g_view, "comment": g_comment, "fill": g_fill, "edit": g_edit, "organize": g_organize,
-    "convert": g_convert, "pptopen": g_office_ppt_open, "protect": g_protect, "print": g_print, "ui": g_ui, "firstframe": g_first_frame, "security": g_security,
+    "convert": g_convert, "pptopen": g_office_ppt_open, "protect": g_protect, "print": g_print, "ui": g_ui, "layout": g_layout, "firstframe": g_first_frame, "security": g_security,
 }
 
 
@@ -1453,6 +1534,7 @@ def main():
             if n == "static":
                 continue
             print(f"== {n}", flush=True)
+            H.GROUP = n
             t0 = time.time()
             try:
                 GROUPS[n]()
@@ -1462,6 +1544,14 @@ def main():
     finally:
         drv.stop()
         H.save_results(RESULTS_PATH)
+    # script errors anywhere in the run fail; error messages shown to the user are listed for review
+    errs = H.WATCHED["errors"]
+    record("ui.no_script_errors", not errs, "no uncaught script errors or unhandled rejections in any group" if not errs
+           else f"{len(errs)}: " + " | ".join(f"[{g}] {m}" for g, m in errs[:10]))
+    print("\nerror messages shown during the run (expected ones come from deliberately broken inputs):")
+    for g, m in H.WATCHED["toasts"]:
+        print(f"  [{g}] {m}")
+    H.save_results(RESULTS_PATH)
     bad = [k for k, v in H.RESULTS.items() if not v["ok"]]
     print(f"\n{len(H.RESULTS) - len(bad)} passed, {len(bad)} failed")
     for k in bad:

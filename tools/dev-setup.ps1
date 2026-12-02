@@ -39,14 +39,23 @@ if ($CheckOnly) {
   return
 }
 
-if (-not (Test-Path (Join-Path $root "vendor\mupdf-rs\mupdf-sys\mupdf\source"))) { & (Join-Path $PSScriptRoot "setup-vendor.ps1") }
-else { "MuPDF bindings: present" }
-npm ci
+# Windows PowerShell 5.1 treats any stderr output of a native tool (npm warnings, pip notices) as a
+# terminating error under "Stop": run native tools through this and judge them by exit code.
+function Invoke-Native {
+  $ErrorActionPreference = "Continue"
+  $exe = $args[0]
+  $rest = @($args | Select-Object -Skip 1)   # always an array: a lone string would splat per character
+  & $exe @rest 2>&1 | ForEach-Object { "$_" }
+  if ($LASTEXITCODE -ne 0) { throw "$exe $($rest -join ' ') failed (exit $LASTEXITCODE)" }
+}
+
+& (Join-Path $PSScriptRoot "setup-vendor.ps1")   # leaves a complete copy alone
+Invoke-Native npm ci
 "build ready: npx tauri build   (installer in target\release\bundle\nsis\)"
 
 if ($Tests) {
-  python -m pip install --quiet pymupdf pypdf python-docx openpyxl python-pptx pillow selenium
-  if (-not (Have tauri-driver)) { cargo install tauri-driver --locked }
+  Invoke-Native python -m pip install --quiet pymupdf pypdf python-docx openpyxl python-pptx pillow selenium
+  if (-not (Have tauri-driver)) { Invoke-Native cargo install tauri-driver --locked }
   # Edge WebDriver must match the installed WebView2 runtime exactly.
   $wv = (Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Directory |
          Where-Object { $_.Name -match '^\d+\.' } | Sort-Object { [version]$_.Name } | Select-Object -Last 1).Name
@@ -62,6 +71,6 @@ if ($Tests) {
     if ($sig.Status -ne "Valid") { Remove-Item "$drv\msedgedriver.exe"; throw "msedgedriver.exe signature is $($sig.Status); removed it" }
   }
   "Edge WebDriver $wv ready"
-  python -I (Join-Path $PSScriptRoot "make-fixtures.py") --huge
+  Invoke-Native python -I (Join-Path $PSScriptRoot "make-fixtures.py") --huge
   "tests ready: python -I tests\e2e\run_e2e.py [groups]"
 }
